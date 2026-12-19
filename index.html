@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="sr-ME" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FitPlan 200</title>
+  <meta name="theme-color" content="#080f14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FitPlan 200" />
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;FitPlan 200&quot;,&quot;short_name&quot;:&quot;FitPlan200&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23080f14&quot;,&quot;theme_color&quot;:&quot;%23080f14&quot;}" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #080f14;
+      --bg-surface: #101922;
+      --bg-surface-2: #15222e;
+      --border-cold: #223545;
+      --border-frost: #2e495e;
+      --ice-primary: #38bdf8;
+      --ice-mint: #5eead4;
+      --text-main: #edf4f8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #0f2534 0%, #080f14 48%, #060b0f 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .safe-pb { padding-bottom: 5.75rem; }
+    .nordic-card {
+      background: rgba(16, 25, 34, 0.88);
+      border: 1px solid var(--border-cold);
+      border-radius: 1.1rem;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(186, 230, 253, 0.04);
+    }
+    .btn-ice {
+      background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+      color: #05131a;
+      font-weight: 800;
+      transition: all 0.16s ease;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.22);
+    }
+    .btn-ice:hover { filter: brightness(1.08); }
+    .btn-ice:active { transform: scale(0.97); }
+    .btn-frost {
+      background: rgba(21, 34, 46, 0.9);
+      color: #dbeafe;
+      border: 1px solid var(--border-frost);
+      transition: all 0.16s ease;
+    }
+    .btn-frost:hover { background: #1c2e3d; border-color: #38bdf8; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in { animation: fadeSlide 0.22s ease-out; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="date"], input[type="time"] { color-scheme: dark; }
+    .hero-nordic {
+      background: linear-gradient(145deg, #0f293b 0%, #10212e 52%, #0c1c22 100%);
+      border: 1px solid #2a4b61;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(125, 211, 252, 0.12);
+    }
+    .hero-rest {
+      background: linear-gradient(145deg, #16202b 0%, #111820 55%, #0d141b 100%);
+      border: 1px solid #2c3f4e;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#0b131a]/90 backdrop-blur-md border-b border-[#1d2f3e]">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-teal-300 text-[#05131a] flex items-center justify-center shrink-0 shadow-md shadow-sky-500/20">
+          <i data-lucide="snowflake" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-50 truncate">FitPlan 200</h1>
+          <p id="header-subtitle" class="text-[11px] font-medium text-sky-300 truncate">Faza 1 • Baza (2×2 kg)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-sync" class="btn-frost px-2 py-1.5 rounded-lg text-[11px] font-semibold flex items-center gap-1.5" title="Firebase Cloud Sync">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="sync-status-label" class="hidden sm:inline">Cloud</span>
+        </button>
+        <button id="btn-open-reminders" class="btn-frost px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5" title="Podsjetnici">
+          <i data-lucide="bell" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span class="hidden sm:inline" id="header-reminder-label">Podsjetnici</span>
+        </button>
+        <button id="btn-phase-info" class="btn-frost px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="trending-down" class="w-3.5 h-3.5 text-sky-300"></i>
+          <span id="phase-badge-label">Sed. 1/24</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 pt-3.5 safe-pb">
+
+    <!-- TAB 1: DANAS -->
+    <section id="view-today" class="space-y-3.5 animate-in">
+
+      <!-- Week & Day Selector -->
+      <div class="nordic-card p-3">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <button id="btn-prev-week" class="p-1.5 rounded-lg bg-[#15222e] border border-[#223545] hover:border-sky-400 text-slate-200 transition" aria-label="Prethodna sedmica">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div class="text-center">
+            <div id="week-label" class="text-xs font-bold text-slate-100">Sedmica 1 od 24</div>
+            <div id="week-phase-label" class="text-[11px] text-sky-300 font-medium">Faza 1: Baza i zaštita zglobova</div>
+          </div>
+          <button id="btn-next-week" class="p-1.5 rounded-lg bg-[#15222e] border border-[#223545] hover:border-sky-400 text-slate-200 transition" aria-label="Sljedeća sedmica">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="day-strip" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- Compact Weekly Goal Strip -->
+      <div class="nordic-card p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <i data-lucide="target" class="w-4 h-4 text-sky-300 shrink-0"></i>
+          <span class="text-slate-300">Sedmični cilj (3–6 mj): <strong id="strip-weekly-kg" class="text-white">0.5–1.0 kg</strong></span>
+        </div>
+        <div class="flex items-center gap-3 text-[11px]">
+          <span class="text-slate-300">Koraci: <strong id="strip-weekly-steps" class="text-sky-300">0 / 0</strong></span>
+          <span class="text-slate-300">Vježbe: <strong id="strip-weekly-ex" class="text-teal-300">0 / 0</strong></span>
+          <span class="text-slate-300">Biciklo: <strong id="strip-weekly-bike" class="text-cyan-300">0 / 0 min</strong></span>
+        </div>
+      </div>
+
+      <!-- Personal Assistant Daily Brief -->
+      <div id="assistant-hero" class="hero-nordic rounded-2xl p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-300/25 text-sky-200 text-[11px] font-semibold mb-2">
+              <i id="assistant-badge-icon" data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i>
+              <span id="assistant-date-label">Personalni asistent</span>
+            </div>
+            <h2 id="assistant-title" class="text-lg sm:text-xl font-extrabold text-white leading-snug">Dan šetnje i snage na stolici</h2>
+            <p id="assistant-tip" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Zadrži leđa uspravno i ne forsiraj opseg pokreta ako osjetiš zatezanje u kukovima.
+            </p>
+          </div>
+          <div class="text-center bg-[#08131b]/70 border border-sky-300/20 rounded-xl px-3 py-2 shrink-0 min-w-[72px]">
+            <div id="daily-pct" class="text-xl font-extrabold text-sky-300 leading-none">0%</div>
+            <div class="text-[10px] text-slate-400 mt-1 font-medium">ispunjeno</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div class="bg-[#08131b]/60 border border-[#22394a] rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400 font-medium">Cilj koraka</div>
+            <div id="summary-steps-target" class="text-sm sm:text-base font-extrabold text-slate-50 mt-0.5">6.500</div>
+          </div>
+          <div class="bg-[#08131b]/60 border border-[#22394a] rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400 font-medium">Sobno biciklo</div>
+            <div id="summary-bike-target" class="text-sm sm:text-base font-extrabold text-teal-300 mt-0.5">Pauza</div>
+          </div>
+          <div class="bg-[#08131b]/60 border border-[#22394a] rounded-xl p-2.5">
+            <div class="text-[10px] text-slate-400 font-medium">Sobne vježbe</div>
+            <div id="summary-ex-target" class="text-sm sm:text-base font-extrabold text-sky-300 mt-0.5">4 vježbe</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mt-3.5">
+          <button id="btn-rain-swap" class="btn-ice px-3.5 py-2 rounded-xl text-xs inline-flex items-center gap-1.5">
+            <i data-lucide="cloud-rain" class="w-4 h-4"></i>
+            Kiša? Zamijeni šetnju
+          </button>
+          <button id="btn-open-swap-modal" class="btn-frost px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="repeat" class="w-3.5 h-3.5 text-sky-300"></i>
+            Promijeni plan dana
+          </button>
+        </div>
+      </div>
+
+      <!-- Checklist + Steps -->
+      <div id="today-active-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="nordic-card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+              <i data-lucide="check-square" class="w-4 h-4 text-teal-300"></i>
+              Dnevna ček-lista
+            </h3>
+            <span id="checklist-count" class="text-xs font-bold text-teal-200 bg-teal-500/15 border border-teal-400/25 px-2 py-0.5 rounded-full">0 / 0</span>
+          </div>
+          <div id="daily-checklist" class="space-y-2"></div>
+        </div>
+
+        <div class="nordic-card p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+                <i data-lucide="footprints" class="w-4 h-4 text-sky-300"></i>
+                Koraci (Google Fit)
+              </h3>
+              <button id="btn-fit-help" class="text-[11px] font-semibold text-sky-200 bg-sky-500/15 border border-sky-400/25 px-2.5 py-1 rounded-lg hover:bg-sky-500/25 transition">
+                Sinhronizacija
+              </button>
+            </div>
+
+            <div class="flex items-end justify-between gap-2 mb-1.5">
+              <div>
+                <span id="steps-current-display" class="text-2xl font-extrabold text-white">0</span>
+                <span id="steps-target-label" class="text-xs text-slate-400 font-medium"> / 6.500 koraka</span>
+              </div>
+              <span id="steps-pct-badge" class="text-xs font-bold text-sky-300">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#091219] border border-[#1d303f] rounded-full overflow-hidden mb-3">
+              <div id="steps-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-teal-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="input-steps" type="number" min="0" max="50000" step="100" placeholder="Unesi korake" class="flex-1 min-w-[120px] px-3 py-2 text-sm bg-[#091219] border border-[#263d4f] text-slate-100 placeholder-slate-500 rounded-xl focus:outline-none focus:border-sky-400" />
+              <button id="btn-save-steps" class="btn-ice px-3.5 py-2 rounded-xl text-xs">Sačuvaj</button>
+              <button data-add-steps="500" class="btn-frost px-2.5 py-2 rounded-xl text-xs font-bold">+500</button>
+              <button data-add-steps="1000" class="btn-frost px-2.5 py-2 rounded-xl text-xs font-bold">+1000</button>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-[#1d303f]">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5"><i data-lucide="bike" class="w-3.5 h-3.5 text-cyan-300"></i>Sobno biciklo (min)</span>
+              <span class="text-xs font-bold text-cyan-300"><span id="bike-current-display">0</span><span id="bike-target-label" class="text-slate-400 font-medium"> / 0 min</span></span>
+            </div>
+            <div class="w-full h-2 bg-[#091219] border border-[#1d303f] rounded-full overflow-hidden mb-2">
+              <div id="bike-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-teal-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <input id="input-bike-min" type="number" min="0" max="240" step="1" placeholder="Minuti" class="flex-1 min-w-[90px] px-2.5 py-1.5 text-xs bg-[#091219] border border-[#263d4f] text-slate-100 placeholder-slate-500 rounded-xl focus:outline-none focus:border-cyan-400" />
+              <button id="btn-save-bike" class="btn-ice px-3 py-1.5 rounded-xl text-xs">Sačuvaj</button>
+              <button data-add-bike="5" class="btn-frost px-2 py-1.5 rounded-xl text-xs font-bold">+5</button>
+              <button data-add-bike="10" class="btn-frost px-2 py-1.5 rounded-xl text-xs font-bold">+10</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2.5 leading-snug">
+            Podsjetnik: <span id="reminder-inline-text" class="text-amber-300 font-semibold">Radnim danima 18:15 • Vikendom 14:00</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Today's Assigned Exercises -->
+      <div id="today-exercises-card" class="nordic-card p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+              <i data-lucide="dumbbell" class="w-4 h-4 text-sky-300"></i>
+              Vježbe za danas — kratki demo prikazi
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Klipovi od 6 do 68 sekundi bez priče i uvoda • stolica + 2×2 kg</p>
+          </div>
+          <button id="btn-add-new-exercises" class="btn-ice px-3 py-2 rounded-xl text-xs inline-flex items-center gap-1.5 shrink-0">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            Dodaj nove vježbe
+          </button>
+        </div>
+        <div id="today-exercises-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: VJEŽBE -->
+    <section id="view-library" class="hidden space-y-3.5 animate-in">
+      <div class="nordic-card p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100">Biblioteka vježbi (kratki demo)</h2>
+            <p class="text-xs text-slate-400">Svaki link otvara isključivo demonstraciju izvođenja bez dugog uvoda.</p>
+          </div>
+          <button id="btn-lib-add-new" class="btn-ice px-3 py-2 rounded-xl text-xs inline-flex items-center gap-1.5 shrink-0">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Osvježi
+          </button>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="library-filters"></div>
+      </div>
+      <div id="library-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 3: FAVORITI -->
+    <section id="view-favorites" class="hidden space-y-3.5 animate-in">
+      <div class="nordic-card p-4">
+        <h2 class="text-base font-extrabold text-slate-100 flex items-center gap-2">
+          <i data-lucide="heart" class="w-4 h-4 text-sky-300 fill-sky-300"></i>
+          Moje omiljene vježbe
+        </h2>
+        <p class="text-xs text-slate-400 mt-0.5">Klikni na video instrukcije za trenutni kratki prikaz pravilnog pokreta.</p>
+      </div>
+      <div id="favorites-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 4: PROGRES -->
+    <section id="view-progress" class="hidden space-y-3.5 animate-in">
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="nordic-card p-3">
+          <div class="text-[11px] font-medium text-slate-400">Trenutna težina</div>
+          <div id="kpi-current-weight" class="text-lg font-extrabold text-white mt-0.5">108.0 kg</div>
+          <div id="kpi-bmi" class="text-[11px] text-sky-300 font-semibold mt-0.5">BMI 27.0</div>
+        </div>
+        <div class="nordic-card p-3">
+          <div class="text-[11px] font-medium text-slate-400">Ciljna težina</div>
+          <div class="text-lg font-extrabold text-teal-300 mt-0.5">&lt; 95 kg</div>
+          <div id="kpi-remaining" class="text-[11px] text-slate-400 font-medium mt-0.5">Ostalo 13.0 kg</div>
+        </div>
+        <div class="nordic-card p-3">
+          <div class="text-[11px] font-medium text-slate-400">Promjena</div>
+          <div id="kpi-lost" class="text-lg font-extrabold text-white mt-0.5">0.0 kg</div>
+          <div class="text-[11px] text-slate-400 font-medium mt-0.5">Od 108.0 kg</div>
+        </div>
+        <div class="nordic-card p-3">
+          <div class="text-[11px] font-medium text-slate-400">Sedmica <span id="kpi-week-num">1</span></div>
+          <div id="kpi-weekly-ex-total" class="text-lg font-extrabold text-white mt-0.5">0 / 0</div>
+          <div class="text-[11px] text-teal-300 font-semibold mt-0.5">Odrađenih vježbi</div>
+        </div>
+      </div>
+
+      <!-- Weekly Targets Algorithm Card -->
+      <div class="nordic-card p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+            <i data-lucide="calculator" class="w-4 h-4 text-sky-300"></i>
+            Sedmični ciljevi (algoritam za 3–6 mjeseci)
+          </h3>
+          <span id="weekly-deficit-badge" class="text-[11px] font-semibold text-amber-200 bg-amber-500/15 border border-amber-400/25 px-2 py-0.5 rounded-full">Deficit ~550–1.100 kcal/dan</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="bg-[#0b131a] border border-[#223545] rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Sedmični gubitak (3–6 mj)</div>
+            <div id="goal-weekly-kg-range" class="text-lg font-extrabold text-amber-300 mt-1">0.50 – 1.00 kg</div>
+            <div id="goal-weekly-kg-detail" class="text-[11px] text-slate-400 mt-1">6 mj = 0.50 kg/sedm • 3 mj = 1.00 kg/sedm</div>
+          </div>
+          <div class="bg-[#0b131a] border border-[#223545] rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Koraci ove sedmice</div>
+            <div id="goal-weekly-steps-val" class="text-lg font-extrabold text-sky-300 mt-1">0 / 0</div>
+            <div class="w-full h-1.5 bg-[#080f14] rounded-full overflow-hidden mt-2">
+              <div id="goal-weekly-steps-bar" class="h-full bg-sky-400 rounded-full" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="bg-[#0b131a] border border-[#223545] rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Vježbe ove sedmice</div>
+            <div id="goal-weekly-ex-val" class="text-lg font-extrabold text-teal-300 mt-1">0 / 0</div>
+            <div class="w-full h-1.5 bg-[#080f14] rounded-full overflow-hidden mt-2">
+              <div id="goal-weekly-ex-bar" class="h-full bg-teal-300 rounded-full" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="bg-[#0b131a] border border-[#223545] rounded-xl p-3">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Biciklo ove sedmice</div>
+            <div id="goal-weekly-bike-val" class="text-lg font-extrabold text-cyan-300 mt-1">0 / 0 min</div>
+            <div class="w-full h-1.5 bg-[#080f14] rounded-full overflow-hidden mt-2">
+              <div id="goal-weekly-bike-bar" class="h-full bg-cyan-400 rounded-full" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2.5">
+          Broj vježbi automatski uključuje sve dodate vježbe preko dugmeta <em>Dodaj nove vježbe</em> ili iz biblioteke. Dani za potpuni oporavak se ne računaju u obavezan cilj.
+        </p>
+      </div>
+
+      <!-- Charts Grid: Steps, Exercises & Bike for Selected Week -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div class="nordic-card p-4">
+          <h3 class="text-sm font-extrabold text-slate-100 mb-1 flex items-center gap-2">
+            <i data-lucide="footprints" class="w-4 h-4 text-sky-300"></i>
+            Grafikon koraka — Sedmica <span id="chart-week-steps">1</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mb-3">Urađeni koraci po danu naspram dnevnog cilja (0 = dan odmora)</p>
+          <div class="relative h-56">
+            <canvas id="stepsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="nordic-card p-4">
+          <h3 class="text-sm font-extrabold text-slate-100 mb-1 flex items-center gap-2">
+            <i data-lucide="dumbbell" class="w-4 h-4 text-teal-300"></i>
+            Grafikon vježbi — Sedmica <span id="chart-week-ex">1</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mb-3">Odrađene vs. planirane vježbe (uključujući dodate)</p>
+          <div class="relative h-56">
+            <canvas id="exercisesChart"></canvas>
+          </div>
+        </div>
+
+        <div class="nordic-card p-4">
+          <h3 class="text-sm font-extrabold text-slate-100 mb-1 flex items-center gap-2">
+            <i data-lucide="bike" class="w-4 h-4 text-cyan-300"></i>
+            Grafikon bicikla — Sedmica <span id="chart-week-bike">1</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mb-3">Odvoženi minuti po danu naspram dnevnog cilja</p>
+          <div class="relative h-56">
+            <canvas id="bikeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weight Progress & Chart -->
+      <div class="nordic-card p-4">
+        <h3 class="text-sm font-extrabold text-slate-100 mb-2.5 flex items-center gap-2">
+          <i data-lucide="scale" class="w-4 h-4 text-sky-300"></i>
+          Unesi težinu (praćenje progresa)
+        </h3>
+        <div class="flex flex-wrap gap-2">
+          <input id="input-weight-date" type="date" class="px-3 py-2 text-sm bg-[#091219] border border-[#263d4f] text-slate-100 rounded-xl focus:outline-none focus:border-sky-400" />
+          <input id="input-weight-val" type="number" step="0.1" min="60" max="200" placeholder="Težina (kg)" class="flex-1 min-w-[110px] px-3 py-2 text-sm bg-[#091219] border border-[#263d4f] text-slate-100 placeholder-slate-500 rounded-xl focus:outline-none focus:border-sky-400" />
+          <button id="btn-save-weight" class="btn-ice px-4 py-2 rounded-xl text-xs">Upiši</button>
+        </div>
+
+        <div class="relative h-60 mt-4">
+          <canvas id="weightChart"></canvas>
+        </div>
+        <div id="weight-history-list" class="mt-3 max-h-40 overflow-y-auto divide-y divide-[#1d303f] text-xs"></div>
+      </div>
+
+      <!-- 4-Phase Scaling & Equipment -->
+      <div class="nordic-card p-4">
+        <h3 class="text-sm font-extrabold text-slate-100 mb-1 flex items-center gap-2">
+          <i data-lucide="layers" class="w-4 h-4 text-teal-300"></i>
+          Plan skaliranja (3–6 mjeseci) i preporuka opreme
+        </h3>
+        <p class="text-[11px] text-slate-400 mb-3">Visina 200 cm • 108 kg → ispod 95 kg uz redovnu fizičku aktivnost i tvoju ishranu.</p>
+        <div id="phases-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0b131a]/92 backdrop-blur-md border-t border-[#1d2f3e]">
+    <div class="max-w-4xl mx-auto grid grid-cols-4 h-16">
+      <button data-tab="today" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-sky-300 font-bold text-[11px]">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <span>Danas</span>
+      </button>
+      <button data-tab="library" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium text-[11px]">
+        <i data-lucide="list-video" class="w-5 h-5"></i>
+        <span>Vježbe</span>
+      </button>
+      <button data-tab="favorites" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium text-[11px]">
+        <i data-lucide="heart" class="w-5 h-5"></i>
+        <span>Favoriti</span>
+      </button>
+      <button data-tab="progress" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium text-[11px]">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span>Progres</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Reminders -->
+  <div id="modal-reminders" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="nordic-card bg-[#0f1922] w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="bell-ring" class="w-4 h-4 text-amber-300"></i>
+          Podsjetnici za trening
+        </h3>
+        <button data-close-modal="modal-reminders" class="p-1.5 rounded-lg hover:bg-[#1b2c3b] text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300">
+        <p class="leading-relaxed">
+          Preporučeni termini su podešeni na <strong class="text-white">radne dane poslije 18:00</strong> i <strong class="text-white">vikend oko 14:00</strong>. Pošto web stranica ne šalje push notifikacije kad je telefon zaključan, preuzmi <code>.ics</code> fajl i jednim klikom dodaj ponavljajuće podsjetnike u kalendar na telefonu!
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="block bg-[#0b131a] border border-[#223545] rounded-xl p-2.5">
+            <span class="block text-[10px] text-slate-400 font-semibold mb-1">Radni dan (Pon–Pet)</span>
+            <input id="input-rem-weekday" type="time" value="18:15" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none" />
+          </label>
+          <label class="block bg-[#0b131a] border border-[#223545] rounded-xl p-2.5">
+            <span class="block text-[10px] text-slate-400 font-semibold mb-1">Vikend (Sub–Ned)</span>
+            <input id="input-rem-weekend" type="time" value="14:00" class="w-full bg-transparent text-sm font-bold text-white focus:outline-none" />
+          </label>
+        </div>
+        <div class="flex items-center justify-between bg-[#0b131a] border border-[#223545] rounded-xl p-3">
+          <span class="font-semibold text-slate-200">Aktiviraj notifikaciju dok je app otvoren</span>
+          <input id="input-rem-enabled" type="checkbox" class="w-4 h-4 accent-sky-400" />
+        </div>
+        <button id="btn-save-reminders" class="btn-ice w-full py-2.5 rounded-xl text-xs">Sačuvaj termine podsjetnika</button>
+        <button id="btn-download-ics" class="btn-frost w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+          <i data-lucide="calendar-plus" class="w-4 h-4 text-sky-300"></i>
+          Preuzmi podsjetnike za telefon (.ics kalendar)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Swap Activity -->
+  <div id="modal-swap" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="nordic-card bg-[#0f1922] w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white">Promijeni program dana</h3>
+        <button data-close-modal="modal-swap" class="p-1.5 rounded-lg hover:bg-[#1b2c3b] text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">Odaberi zamjenu ako je kiša ili ti treba potpuni dan odmora:</p>
+      <div class="space-y-2" id="swap-options"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Google Fit Sync / Import -->
+  <div id="modal-fit" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="nordic-card bg-[#0f1922] w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white">Google Fit koraci</h3>
+        <button data-close-modal="modal-fit" class="p-1.5 rounded-lg hover:bg-[#1b2c3b] text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-sky-500/10 border border-sky-400/25 text-sky-100">
+          Ova samostalna aplikacija ne može direktno pristupiti tvom privatnom Google Fit nalogu iz pregleda. Korake možeš ažurirati ručno ili uvozom fajla:
+        </div>
+        <ol class="list-decimal pl-4 space-y-1.5">
+          <li>Otvori <strong class="text-white">Google Fit</strong> na telefonu, pročitaj korake za danas i upiši ih na ekranu <em>Danas</em>.</li>
+          <li>Ili uvezi eksportovani CSV/JSON fajl sa koracima (Google Takeout / Fit):</li>
+        </ol>
+        <label class="block w-full text-center px-3 py-2.5 rounded-xl border border-dashed border-sky-400/60 bg-sky-500/10 text-sky-200 font-semibold cursor-pointer hover:bg-sky-500/20 transition">
+          <input id="input-fit-file" type="file" accept=".csv,.json" class="hidden" />
+          Uvezi CSV / JSON fajl sa koracima
+        </label>
+        <div class="pt-2 border-t border-[#1d303f] space-y-2">
+          <div class="text-[11px] font-bold text-slate-200">Prenos podataka telefon ↔ laptop</div>
+          <p class="text-[11px] text-slate-400">Sačuvaj backup na Google Drive (ili pošalji sebi), pa ga uvezi na drugom uređaju da ne izgubiš progres.</p>
+          <button id="btn-export-backup" class="btn-frost w-full px-3 py-2 rounded-xl font-semibold">
+            Preuzmi rezervnu kopiju (JSON)
+          </button>
+          <label class="block w-full text-center px-3 py-2 rounded-xl border border-[#2e495e] bg-[#15222e] text-slate-100 font-semibold cursor-pointer hover:border-sky-400 transition">
+            <input id="input-import-backup" type="file" accept=".json" class="hidden" />
+            Uvezi rezervnu kopiju (JSON)
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Cloud Sync (Firebase Firestore) -->
+  <div id="modal-sync" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="nordic-card bg-[#0f1922] w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="cloud" class="w-4 h-4 text-sky-300"></i>
+          Firebase Cloud sinhronizacija
+        </h3>
+        <button data-close-modal="modal-sync" class="p-1.5 rounded-lg hover:bg-[#1b2c3b] text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-300">
+        <div class="p-3 rounded-xl bg-[#0b131a] border border-[#223545] flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-100">Status veze</div>
+            <div id="sync-modal-status" class="text-[11px] text-slate-400 mt-0.5">Povezivanje na fitplan-200...</div>
+          </div>
+          <span id="sync-modal-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Offline</span>
+        </div>
+        <div id="auth-signed-out-box" class="space-y-2.5">
+          <button id="btn-google-signin" class="btn-ice w-full py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            Prijavi se sa Google nalogom
+          </button>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Samo tvoj odobreni Google nalog može čitati i mijenjati podatke u Firestore bazi. Prijava ostaje sačuvana na telefonu i laptopu.
+          </p>
+        </div>
+        <div id="auth-signed-in-box" class="hidden space-y-2.5">
+          <div class="p-3 rounded-xl bg-teal-500/10 border border-teal-400/25 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase tracking-wider text-teal-300 font-semibold">Prijavljen kao</div>
+              <div id="auth-user-email" class="text-xs font-bold text-white truncate">—</div>
+            </div>
+            <button id="btn-google-signout" class="btn-frost px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0">Odjavi se</button>
+          </div>
+          <button id="btn-sync-now" class="btn-ice w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Sinhronizuj sada
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#0d1c26] border border-sky-400/40 text-sky-100 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'fitplan200_nordic_v3';
+    const SYNC_ID_KEY = 'fitplan200_sync_id';
+    const DEFAULT_SYNC_ID = 'moj-fitplan-200';
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCgdGwMsT5Kzv5q6LOjpfR2gLoVatL8O1s",
+      authDomain: "fitplan-200.firebaseapp.com",
+      projectId: "fitplan-200",
+      storageBucket: "fitplan-200.firebasestorage.app",
+      messagingSenderId: "900733771308",
+      appId: "1:900733771308:web:987b12289006c27be0bb89"
+    };
+
+    let fsAuth = null;
+    let fsDb = null;
+    let fsUnsub = null;
+    let currentUser = null;
+    let syncTimer = null;
+    let isApplyingRemote = false;
+
+    function getSyncDocId() {
+      if (currentUser && currentUser.uid) return currentUser.uid;
+      return DEFAULT_SYNC_ID;
+    }
+
+    function setSyncUI(status, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-status-label');
+      const modalStatus = document.getElementById('sync-modal-status');
+      const modalBadge = document.getElementById('sync-modal-badge');
+      if (!dot) return;
+      if (status === 'ok') {
+        dot.className = 'w-2 h-2 rounded-full bg-teal-300';
+        if (label) label.textContent = 'Synced';
+        if (modalStatus) modalStatus.textContent = text || 'Sinhronizovano sa Firestore';
+        if (modalBadge) { modalBadge.textContent = 'Online'; modalBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/30'; }
+      } else if (status === 'saving') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+        if (label) label.textContent = 'Čuvam...';
+        if (modalStatus) modalStatus.textContent = text || 'Slanje promjena u cloud...';
+        if (modalBadge) { modalBadge.textContent = 'Sync...'; modalBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30'; }
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        if (label) label.textContent = 'Lokalno';
+        if (modalStatus) modalStatus.textContent = text || 'Radim lokalno (nema veze sa Firestore)';
+        if (modalBadge) { modalBadge.textContent = 'Offline'; modalBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30'; }
+      }
+    }
+
+    function updateAuthUI() {
+      const outBox = document.getElementById('auth-signed-out-box');
+      const inBox = document.getElementById('auth-signed-in-box');
+      const emailEl = document.getElementById('auth-user-email');
+      const label = document.getElementById('sync-status-label');
+      if (currentUser) {
+        if (outBox) outBox.classList.add('hidden');
+        if (inBox) inBox.classList.remove('hidden');
+        if (emailEl) emailEl.textContent = currentUser.email || currentUser.displayName || 'Google nalog';
+      } else {
+        if (outBox) outBox.classList.remove('hidden');
+        if (inBox) inBox.classList.add('hidden');
+        if (label) label.textContent = 'Prijava';
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.auth) {
+          setSyncUI('offline', 'Firebase SDK nije učitan (offline režim)');
+          return;
+        }
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fsAuth = firebase.auth();
+        fsDb = firebase.firestore();
+
+        fsAuth.onAuthStateChanged((user) => {
+          currentUser = user || null;
+          updateAuthUI();
+          if (currentUser) {
+            attachSyncListener();
+          } else {
+            if (fsUnsub) { try { fsUnsub(); } catch (e) {} fsUnsub = null; }
+            setSyncUI('offline', 'Prijavi se sa Google nalogom za sinhronizaciju');
+          }
+        });
+      } catch (e) {
+        setSyncUI('offline', 'Greška pri inicijalizaciji Firebase-a');
+      }
+    }
+
+    function signInWithGoogle() {
+      if (!fsAuth) { showToast('Firebase nije spreman'); return; }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      fsAuth.signInWithPopup(provider)
+        .then(() => {
+          showToast('Uspješna prijava sa Google nalogom!');
+        })
+        .catch((err) => {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            fsAuth.signInWithRedirect(provider).catch(() => showToast('Prijava nije uspjela — provjeri Authorized domains'));
+          } else if (err && err.code === 'auth/unauthorized-domain') {
+            showToast('Dodaj ovaj domen u Firebase Authentication → Authorized domains');
+          } else {
+            showToast('Prijava otkazana ili nije uspjela');
+          }
+        });
+    }
+
+    function signOutGoogle() {
+      if (!fsAuth) return;
+      fsAuth.signOut().then(() => showToast('Odjavljen si')).catch(() => {});
+    }
+
+    function attachSyncListener() {
+      if (!fsDb || !currentUser) return;
+      if (fsUnsub) { try { fsUnsub(); } catch (e) {} fsUnsub = null; }
+      const docRef = fsDb.collection('fitplan_users').doc(getSyncDocId());
+      setSyncUI('saving', 'Sinhronizacija u toku...');
+
+      fsUnsub = docRef.onSnapshot((snap) => {
+        if (!snap.exists) {
+          pushStateToCloud(true);
+          return;
+        }
+        const remote = snap.data();
+        const remoteTs = Number(remote && remote._updatedAt) || 0;
+        const localTs = Number(state._updatedAt) || 0;
+        if (remote && remoteTs > localTs) {
+          isApplyingRemote = true;
+          state = {
+            ...defaultState(),
+            ...remote,
+            reminders: { ...defaultState().reminders, ...(remote.reminders || {}) }
+          };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          isApplyingRemote = false;
+          renderAll();
+          setSyncUI('ok', `Učitano sa clouda • ${new Date().toLocaleTimeString('sr-ME', { hour: '2-digit', minute: '2-digit' })}`);
+        } else {
+          setSyncUI('ok', `Sinhronizovano • ${new Date().toLocaleTimeString('sr-ME', { hour: '2-digit', minute: '2-digit' })}`);
+        }
+      }, () => {
+        setSyncUI('offline', 'Pristup odbijen — provjeri Firestore Rules za tvoj email');
+      });
+    }
+
+    function pushStateToCloud(immediate = false) {
+      if (!fsDb || !currentUser || isApplyingRemote) return;
+      const run = () => {
+        setSyncUI('saving');
+        const payload = JSON.parse(JSON.stringify(state));
+        fsDb.collection('fitplan_users').doc(getSyncDocId()).set(payload)
+          .then(() => {
+            setSyncUI('ok', `Sačuvano u cloud • ${new Date().toLocaleTimeString('sr-ME', { hour: '2-digit', minute: '2-digit' })}`);
+          })
+          .catch(() => {
+            setSyncUI('offline', 'Čuvanje u cloud nije uspjelo — sačuvano lokalno');
+          });
+      };
+      clearTimeout(syncTimer);
+      if (immediate) run();
+      else syncTimer = setTimeout(run, 650);
+    }
+
+    const USER_PROFILE = {
+      heightCm: 200,
+      startWeight: 108.0,
+      goalWeight: 95.0,
+      totalWeeks: 24
+    };
+
+    const PHASES = [
+      {
+        id: 1,
+        name: 'Faza 1: Baza i zaštita zglobova',
+        weeks: '1–4',
+        minWeek: 1, maxWeek: 4,
+        stepsBase: 6500,
+        bikeMin: 15,
+        bikeLevel: 'Otpor 1–2 (lagano zagrijavanje)',
+        equipment: 'Stolica bez naslona za ruke + 2×2 kg tegovi + sobno biciklo',
+        upgradeTip: 'Fokus na tehniku i mirno disanje sa 2×2 kg.'
+      },
+      {
+        id: 2,
+        name: 'Faza 2: Povećanje obima',
+        weeks: '5–10',
+        minWeek: 5, maxWeek: 10,
+        stepsBase: 8000,
+        bikeMin: 20,
+        bikeLevel: 'Otpor 2–3 (stabilan ritam)',
+        equipment: '2×2 kg tegovi (sporiji tempo) + podloga',
+        upgradeTip: 'Preporuka za sljedeći korak: set elastičnih traka (resistance bands).'
+      },
+      {
+        id: 3,
+        name: 'Faza 3: Skaliranje snage',
+        weeks: '11–16',
+        minWeek: 11, maxWeek: 16,
+        stepsBase: 9500,
+        bikeMin: 25,
+        bikeLevel: 'Otpor 3–4 (blagi intervali)',
+        equipment: 'Nadogradnja: tegovi 3–4 kg ili elastične trake',
+        upgradeTip: 'Uvedi 3–4 kg za ruke i leđa, 2 kg zadrži za ramena.'
+      },
+      {
+        id: 4,
+        name: 'Faza 4: Finiš ka < 95 kg',
+        weeks: '17–24',
+        minWeek: 17, maxWeek: 24,
+        stepsBase: 11000,
+        bikeMin: 30,
+        bikeLevel: 'Otpor 4 (umjereno-zahtjevno, sjedeći)',
+        equipment: 'Nadogradnja: mini steper za kišu + tegovi 4–5 kg',
+        upgradeTip: 'Mini steper je odlična dopuna za kišne dane.'
+      }
+    ];
+
+    const EXERCISE_DB = [
+      { id: 'ex_hammer_curl', name: 'Biceps pregib čekićem (sjedeći)', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 1, reps: '3 × 12 ponavljanja', demoLen: '27s', jointNote: 'Neutralno za kukove i donja leđa.', instructions: 'Sjedi uspravno, dlanovi okrenuti jedan ka drugom. Podigni tegove bez ljuljanja trupa i spuštaj kontrolisano.', videoUrl: 'https://www.youtube.com/watch?v=zF2VlVIn74Y' },
+      { id: 'ex_hammer_fast', name: 'Hammer curl — brzi podsjetnik forme', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 1, reps: '3 × 14 ponavljanja', demoLen: '9s', jointNote: 'Laktovi uz tijelo, leđa stabilna.', instructions: 'Drži laktove mirno i stisni biceps na vrhu pokreta na 1 sekundu.', videoUrl: 'https://www.youtube.com/watch?v=vm0zV_WQerE' },
+      { id: 'ex_shoulder_press', name: 'Potisak za ramena (sjedeći)', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 1, reps: '3 × 10 ponavljanja', demoLen: '9s', jointNote: 'Leđa čvrsto oslonjena; bez savijanja krsta.', instructions: 'Gurni oba tega vertikalno gore iz visine ušiju i spusti polako.', videoUrl: 'https://www.youtube.com/watch?v=FghebqCF_o8' },
+      { id: 'ex_shoulder_press_ctrl', name: 'Kontrolisani potisak za ramena', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 2, reps: '3 × 12 ponavljanja', demoLen: '11s', jointNote: 'Stopala čvrsto na podu, stomak blago zategnut.', instructions: 'Zglobovi ravni sa podlakticama; spuštaj 2–3 sekunde bez žurbe.', videoUrl: 'https://www.youtube.com/watch?v=itij6BX2yXw' },
+      { id: 'ex_arnold_press', name: 'Arnold potisak sa rotacijom', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 2, reps: '3 × 10 ponavljanja', demoLen: '17s', jointNote: 'Ramena spuštena, bez podizanja ka ušima.', instructions: 'Počni sa dlanovima prema licu, rotiraj ih naprijed dok potiskuješ gore.', videoUrl: 'https://www.youtube.com/watch?v=AjB-UXErljM' },
+      { id: 'ex_bent_row', name: 'Veslanje za leđa (sjedeći)', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 1, reps: '3 × 12 ponavljanja', demoLen: '7s', jointNote: 'Jača gornja leđa i rasterećuje lumbalni dio.', instructions: 'Blagi nagib naprijed ravnih leđa, povuci laktove unazad i spoji lopatice.', videoUrl: 'https://www.youtube.com/watch?v=J5z22V9pQgg' },
+      { id: 'ex_bent_row_form', name: 'Veslanje sa tegovima (lopatice)', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 2, reps: '3 × 15 ponavljanja', demoLen: '27s', jointNote: 'Ne zaokrugljuj donja leđa; pokret ide iz laktova.', instructions: 'Zadrži vrh pokreta 1 sekundu, pa opušteno spusti ruke.', videoUrl: 'https://www.youtube.com/watch?v=z0rtLeSW5Cc' },
+      { id: 'ex_front_raise', name: 'Prednje podizanje ruku (2×2 kg)', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 1, reps: '3 × 10 po ruci', demoLen: '55s', jointNote: 'Blago savijeni laktovi čuvaju ramena.', instructions: 'Podigni ruke do visine ramena naizmjenično ili zajedno, bez ljuljanja leđa.', videoUrl: 'https://www.youtube.com/watch?v=sOcYlBI85hc' },
+      { id: 'ex_shrugs', name: 'Slijeganje ramenima (Trapez)', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 1, reps: '3 × 15 ponavljanja', demoLen: '16s', jointNote: 'Potpuno bez opterećenja za kukove i leđa.', instructions: 'Podiži ramena pravo gore bez kružnih pokreta, zadrži 1–2s pa spusti.', videoUrl: 'https://www.youtube.com/watch?v=j2-RccWDhDo' },
+      { id: 'ex_shrugs_seated', name: 'Sjedeće slijeganje ramenima', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 1, reps: '3 × 15 ponavljanja', demoLen: '55s', jointNote: 'Neutralan grip, ravna leđa.', instructions: 'Pusti da se ramena spuste do kraja između ponavljanja.', videoUrl: 'https://www.youtube.com/watch?v=KGRVpd-r0yU' },
+      { id: 'ex_tricep_ext', name: 'Triceps ekstenzija iznad glave', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 2, reps: '3 × 12 ponavljanja', demoLen: '11s', jointNote: 'Drži laktove blizu glave i stomak stabilnim.', instructions: 'Spuštaj teg iza glave savijanjem laktova, pa opruži ruke nagore.', videoUrl: 'https://www.youtube.com/watch?v=b_r_LW4HEcM' },
+      { id: 'ex_tricep_quick', name: 'Triceps ekstenzija (tehnika)', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 3, reps: '3 × 14 ponavljanja', demoLen: '6s', jointNote: 'Lagana težina od 2 kg je idealna za kontrolisan pokret.', instructions: 'Bez širenja laktova u stranu — fokus na zadnji dio ruke.', videoUrl: 'https://www.youtube.com/watch?v=SfAxwNHfMyY' },
+      { id: 'ex_light_chair_combo', name: 'Kratki miks na stolici sa tegovima', category: 'snaga_stolica', categoryLabel: 'Stolica • 2×2 kg', level: 1, reps: '3 kruga × 10 ponavljanja', demoLen: '16s', jointNote: 'Sve se izvodi sjedeći, bez udaraca u zglobove.', instructions: 'Pogledaj redoslijed pokreta u klipu pa uradi 3 serije svojim tempom.', videoUrl: 'https://www.youtube.com/watch?v=TNeDux_xVwU' },
+      { id: 'ex_core_seated', name: 'Core aktivacija u sjedu', category: 'kardio_stolica', categoryLabel: 'Kardio na stolici', level: 1, reps: '3 × 40 sekundi', demoLen: '13s', jointNote: 'Jača duboke mišiće stomaka koji štite donja leđa.', instructions: 'Zadrži pravilno držanje dok aktiviraš trup bez savijanja krsta.', videoUrl: 'https://www.youtube.com/watch?v=SoAIF5gzjIg' },
+      { id: 'ex_chair_abs_short', name: 'Trbušnjaci i podizanje koljena (stolica)', category: 'kardio_stolica', categoryLabel: 'Kardio na stolici', level: 1, reps: '3 × 15 po strani', demoLen: '15s', jointNote: 'Bez ležanja na podu i bez pritiska na kukove.', instructions: 'Naizmjenično približavaj koljeno ka trupu uz izdah.', videoUrl: 'https://www.youtube.com/watch?v=1pDma6yA_5E' },
+      { id: 'ex_chair_total_60', name: 'Dinamični kardio pokreti na stolici', category: 'kardio_stolica', categoryLabel: 'Kardio na stolici', level: 2, reps: '4 kruga × 45s rad / 15s odmor', demoLen: '60s', jointNote: 'Odlična zamjena za kišnu šetnju — diže puls bez skakanja.', instructions: 'Isprati kombinaciju pokreta iz videa u krug (ukupno ~12–15 min).', videoUrl: 'https://www.youtube.com/watch?v=kW8RmDO9WXQ' },
+      { id: 'ex_chair_fatburn_21', name: 'Sjedeći kardio za stomak', category: 'kardio_stolica', categoryLabel: 'Kardio na stolici', level: 2, reps: '3 × 45 sekundi po pokretu', demoLen: '21s', jointNote: 'Zero-impact za koljena i kukove.', instructions: 'Drži umjeren i ujednačen ritam disanja dok izvodiš pokrete.', videoUrl: 'https://www.youtube.com/watch?v=9hWnQ-06LUE' },
+      { id: 'ex_chair_tabata_31', name: 'Brzi kardio na stolici (intervali)', category: 'kardio_stolica', categoryLabel: 'Kardio na stolici', level: 3, reps: '5 × 30s rad / 30s pauza', demoLen: '31s', jointNote: 'Pojačaj brzinu samo koliko je ugodno za leđa.', instructions: 'Ponavljaj demonstrirane pokrete u intervalima od 30 sekundi.', videoUrl: 'https://www.youtube.com/watch?v=cc5TCJ_kLHk' },
+      { id: 'ex_hip_back_chair_56', name: 'Rasterećenje donjih leđa i kukova (stolica)', category: 'istezanje', categoryLabel: 'Kukovi i leđa', level: 1, reps: '2 × 30 sekundi po strani', demoLen: '56s', jointNote: 'Specijalno za ukočenost donjih leđa i kukova.', instructions: 'Izvodi nježno do granice prijatnog istezanja, bez trzaja.', videoUrl: 'https://www.youtube.com/watch?v=vh8-p39leYk' },
+      { id: 'ex_hip_flexor_31', name: 'Istezanje pregibača kuka', category: 'istezanje', categoryLabel: 'Kukovi i leđa', level: 1, reps: '2 × 30s po nozi', demoLen: '31s', jointNote: 'Smanjuje napetost u krstima poslije sjedenja.', instructions: 'Zadrži neutralnu karlicu dok lagano istežeš prednju stranu kuka.', videoUrl: 'https://www.youtube.com/watch?v=2PNT-FFKLgY' },
+      { id: 'ex_deep_hip_43', name: 'Duboko opuštanje pregibača kuka', category: 'istezanje', categoryLabel: 'Kukovi i leđa', level: 1, reps: '2 × 30s po strani', demoLen: '43s', jointNote: 'Raditi sporo uz miran izdah.', instructions: 'Pomaže kod zategnutih kukova nakon duže šetnje.', videoUrl: 'https://www.youtube.com/watch?v=5s-qeSuz2dI' },
+      { id: 'ex_daily_hip_54', name: 'Dnevna vježba za kukove i donja leđa', category: 'istezanje', categoryLabel: 'Kukovi i leđa', level: 1, reps: '10 sporih ponavljanja', demoLen: '54s', jointNote: 'Idealno za jutro ili dan aktivnog oporavka.', instructions: 'Glatki kontrolisani pokret bez pritiska na kičmu.', videoUrl: 'https://www.youtube.com/watch?v=hQU6n8wCwRY' },
+      { id: 'ex_stiff_hips_58', name: 'Otključavanje ukočenih kukova (60s)', category: 'istezanje', categoryLabel: 'Kukovi i leđa', level: 2, reps: '2 × 60 sekundi', demoLen: '58s', jointNote: 'Povećava pokretljivost bez opterećenja zgloba.', instructions: 'Radi u svom obimu pokreta, bez forsiranja.', videoUrl: 'https://www.youtube.com/watch?v=Ual-dDIdZQU' },
+      { id: 'ex_bike_setup_28', name: 'Sobno biciklo: Brzo podešavanje sica', category: 'biciklo', categoryLabel: 'Sobno biciklo', level: 1, reps: '15–20 min (otpor 1–2)', demoLen: '28s', jointNote: 'Pravilna visina sica čuva koljena, kukove i leđa.', instructions: 'Podesi sic u visini kuka; koljeno blago savijeno kad je pedala dolje.', videoUrl: 'https://www.youtube.com/watch?v=eHlLVxr6N_U' },
+      { id: 'ex_bike_posture_32', name: 'Sobno biciklo: Pravilna postura', category: 'biciklo', categoryLabel: 'Sobno biciklo', level: 1, reps: '20 min (stabilan tempo)', demoLen: '32s', jointNote: 'Upravljač u visini sica da se ne savijaš naprijed.', instructions: 'Ostani sjedeći cijelu vožnju, opuštenih ramena i ravnomjernog disanja.', videoUrl: 'https://www.youtube.com/watch?v=LDjn1JkNUkQ' },
+      { id: 'ex_bike_upright_68', name: 'Sobno biciklo: Pedaliranje i otpor', category: 'biciklo', categoryLabel: 'Sobno biciklo', level: 2, reps: '25–30 min (otpor 3–4)', demoLen: '68s', jointNote: 'Pritiskaj prednjim dijelom stopala, bez trzaja.', instructions: 'Održavaj neutralna leđa i ujednačenu kadencu.', videoUrl: 'https://www.youtube.com/watch?v=fW-gDFOLaCk' }
+    ];
+
+    const DAY_NAMES = ['Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub', 'Ned'];
+    const DAY_FULL = ['Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota', 'Nedjelja'];
+
+    // Nedjelja je unaprijed podešena kao pravi dan za oporavak (bez aktivnosti)!
+    const BASE_WEEK_PLAN = [
+      { dayIdx: 0, title: 'Šetnja + snaga na stolici', rest: false, walk: true, bike: false, exType: 'snaga_stolica', stepsMult: 1.0, tip: 'Prioritet dana: šetnja i 3–4 kratke vježbe sa tegovima od 2 kg.' },
+      { dayIdx: 1, title: 'Sobno biciklo + mobilnost', rest: false, walk: false, bike: true, exType: 'istezanje', stepsMult: 0.7, tip: 'Odmaraš noge od duže šetnje — lagano biciklo i istezanje kukova/leđa.' },
+      { dayIdx: 2, title: 'Šetnja + kardio na stolici', rest: false, walk: true, bike: false, exType: 'kardio_stolica', stepsMult: 1.05, tip: 'Odličan dan za potrošnju kalorija bez udara na kukove i koljena.' },
+      { dayIdx: 3, title: 'Snaga na stolici (2×2 kg)', rest: false, walk: false, bike: false, exType: 'snaga_stolica', stepsMult: 0.75, tip: 'Fokus na ruke, leđa i stomak na stolici. Kratki demo klipovi za svaku vježbu.' },
+      { dayIdx: 4, title: 'Šetnja + sobno biciklo', rest: false, walk: true, bike: true, exType: 'istezanje', stepsMult: 0.95, tip: 'Kraća šetnja, umjerena vožnja na biciklu i 5 min istezanja.' },
+      { dayIdx: 5, title: 'Duža šetnja + istezanje', rest: false, walk: true, bike: false, exType: 'istezanje', stepsMult: 1.15, tip: 'Vikend ritam: duža šetnja i opuštanje donjih leđa poslije.' },
+      { dayIdx: 6, title: 'Potpuni oporavak — dan bez aktivnosti', rest: true, walk: false, bike: false, exType: null, stepsMult: 0, tip: 'Danas nema obaveznih koraka, bicikla ni vježbi. Tijelu treba odmor za oporavak zglobova i mišića.' }
+    ];
+
+    function defaultState() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      return {
+        currentTab: 'today',
+        selectedWeek: 1,
+        selectedDayIdx: (new Date().getDay() + 6) % 7,
+        libFilter: 'sve',
+        favorites: ['ex_hammer_curl', 'ex_shoulder_press', 'ex_hip_back_chair_56'],
+        weightLog: [{ date: todayStr, weight: 108.0 }],
+        dayData: {},
+        reminders: { weekday: '18:15', weekend: '14:00', enabled: false, lastFiredDate: '' },
+        _updatedAt: 0
+      };
+    }
+
+    let state = loadState();
+    let weightChartInstance = null;
+    let stepsChartInstance = null;
+    let exercisesChartInstance = null;
+    let bikeChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('fitplan200_nordic_v2') || localStorage.getItem('fitplan200_cg_v1');
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          reminders: { ...defaultState().reminders, ...(parsed.reminders || {}) }
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      if (!isApplyingRemote) state._updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!isApplyingRemote) pushStateToCloud(false);
+    }
+
+    function getPhase(week) {
+      return PHASES.find(p => week >= p.minWeek && week <= p.maxWeek) || PHASES[0];
+    }
+
+    function dayKey(week = state.selectedWeek, dayIdx = state.selectedDayIdx) {
+      return `w${week}_d${dayIdx}`;
+    }
+
+    function ensureDayData(week = state.selectedWeek, dayIdx = state.selectedDayIdx) {
+      const k = dayKey(week, dayIdx);
+      if (!state.dayData[k]) {
+        state.dayData[k] = { checks: {}, steps: 0, bikeMinDone: 0, swapped: null, extraExercises: [] };
+      }
+      return state.dayData[k];
+    }
+
+    function getEffectiveDayPlan(week = state.selectedWeek, dayIdx = state.selectedDayIdx) {
+      const base = BASE_WEEK_PLAN[dayIdx];
+      const phase = getPhase(week);
+      const dd = ensureDayData(week, dayIdx);
+      let plan = {
+        title: base.title,
+        rest: !!base.rest,
+        walk: base.walk,
+        bike: base.bike,
+        exType: base.exType,
+        stepsTarget: base.rest ? 0 : Math.round((phase.stepsBase * base.stepsMult) / 100) * 100,
+        bikeMin: base.bike ? phase.bikeMin : 0,
+        bikeLevel: phase.bikeLevel,
+        tip: base.tip,
+        swappedLabel: null
+      };
+
+      if (dd.swapped === 'full_rest') {
+        plan = {
+          title: 'Potpuni oporavak — dan bez aktivnosti',
+          rest: true, walk: false, bike: false, exType: null,
+          stepsTarget: 0, bikeMin: 0, bikeLevel: '',
+          tip: 'Odmor bez obaveza. Ako osjetiš želju, uradi samo kratku šetnju po osjećaju.',
+          swappedLabel: 'Dan oporavka'
+        };
+      } else if (dd.swapped === 'rain_chair') {
+        plan.rest = false; plan.walk = false; plan.bike = false; plan.exType = 'kardio_stolica';
+        plan.stepsTarget = Math.round(phase.stepsBase * 0.5 / 100) * 100;
+        plan.title = 'Zamjena (kiša): Kardio na stolici';
+        plan.tip = 'Šetnja je zamijenjena kućnim kardio treningom bez opterećenja kukova i leđa.';
+        plan.swappedLabel = 'Kišni plan: stolica';
+      } else if (dd.swapped === 'rain_bike') {
+        plan.rest = false; plan.walk = false; plan.bike = true; plan.bikeMin = phase.bikeMin + 5;
+        plan.exType = 'snaga_stolica';
+        plan.stepsTarget = Math.round(phase.stepsBase * 0.5 / 100) * 100;
+        plan.title = 'Zamjena (kiša): Sobno biciklo + ruke';
+        plan.tip = `Šetnja je zamijenjena sa ${plan.bikeMin} min sobnog bicikla i kratkim vježbama sa 2 kg.`;
+        plan.swappedLabel = 'Kišni plan: biciklo';
+      } else if (dd.swapped === 'only_stretch') {
+        plan.rest = false; plan.walk = false; plan.bike = false; plan.exType = 'istezanje';
+        plan.stepsTarget = 4000;
+        plan.title = 'Lagano razgibavanje i istezanje';
+        plan.tip = 'Opuštanje kukova, donjih leđa i priprema za sljedeći trening.';
+        plan.swappedLabel = 'Lagano istezanje';
+      } else if (dd.swapped === 'walk_priority') {
+        plan.rest = false; plan.walk = true; plan.bike = false;
+        plan.stepsTarget = Math.round((phase.stepsBase * 1.15) / 100) * 100;
+        plan.exType = 'istezanje';
+        plan.title = 'Fokus: Duža šetnja + istezanje';
+        plan.tip = 'Maksimalan fokus na koracima i svježem vazduhu.';
+        plan.swappedLabel = 'Fokus šetnja';
+      }
+      return plan;
+    }
+
+    function getExercisesForDay(week = state.selectedWeek, dayIdx = state.selectedDayIdx) {
+      const plan = getEffectiveDayPlan(week, dayIdx);
+      const dd = ensureDayData(week, dayIdx);
+      if (plan.rest && !(dd.extraExercises && dd.extraExercises.length)) return [];
+
+      const phase = getPhase(week);
+      const maxLevel = phase.id <= 1 ? 1 : (phase.id === 2 ? 2 : 3);
+      const selected = [];
+
+      if (!plan.rest && plan.exType) {
+        const pool = EXERCISE_DB.filter(e => e.category === plan.exType && e.level <= maxLevel);
+        const usePool = pool.length ? pool : EXERCISE_DB.filter(e => e.category === plan.exType);
+        const count = plan.exType === 'snaga_stolica' ? 3 : 2;
+        const offset = (week * 3 + dayIdx * 2) % Math.max(1, usePool.length);
+
+        for (let i = 0; i < Math.min(count, usePool.length); i++) {
+          selected.push(usePool[(offset + i) % usePool.length]);
+        }
+        if (plan.exType === 'snaga_stolica' && !selected.find(x => x.id === 'ex_hip_back_chair_56')) {
+          selected.push(EXERCISE_DB.find(x => x.id === 'ex_hip_back_chair_56'));
+        }
+        if (plan.bike) {
+          const bp = EXERCISE_DB.filter(e => e.category === 'biciklo');
+          const bEx = bp[(week + dayIdx) % bp.length];
+          if (bEx && !selected.find(x => x.id === bEx.id)) selected.push(bEx);
+        }
+      }
+
+      (dd.extraExercises || []).forEach(id => {
+        const found = EXERCISE_DB.find(e => e.id === id);
+        if (found && !selected.find(x => x.id === id)) selected.push(found);
+      });
+
+      return selected.filter(Boolean);
+    }
+
+    function computeWeeklyStats(week = state.selectedWeek) {
+      const latestW = getLatestWeight();
+      const remKg = Math.max(0, latestW - USER_PROFILE.goalWeight);
+      const kgPerWeekSlow = remKg > 0 ? remKg / 26 : 0; // ~6 months
+      const kgPerWeekFast = remKg > 0 ? remKg / 13 : 0; // ~3 months
+
+      let stepsDoneTotal = 0;
+      let stepsTargetTotal = 0;
+      let exDoneTotal = 0;
+      let exTargetTotal = 0;
+      let bikeDoneTotal = 0;
+      let bikeTargetTotal = 0;
+
+      const dailyStepsDone = [];
+      const dailyStepsTarget = [];
+      const dailyExDone = [];
+      const dailyExTarget = [];
+      const dailyBikeDone = [];
+      const dailyBikeTarget = [];
+
+      for (let d = 0; d < 7; d++) {
+        const plan = getEffectiveDayPlan(week, d);
+        const dd = ensureDayData(week, d);
+        const exList = getExercisesForDay(week, d);
+        const sDone = Number(dd.steps) || 0;
+        const eDone = exList.filter(e => dd.checks && dd.checks[`ex_${e.id}`]).length;
+
+        stepsDoneTotal += sDone;
+        stepsTargetTotal += plan.stepsTarget;
+        const bDone = Number(dd.bikeMinDone) || 0;
+        const bTarget = Number(plan.bikeMin) || 0;
+
+        exDoneTotal += eDone;
+        exTargetTotal += exList.length;
+        bikeDoneTotal += bDone;
+        bikeTargetTotal += bTarget;
+
+        dailyStepsDone.push(sDone);
+        dailyStepsTarget.push(plan.stepsTarget);
+        dailyExDone.push(eDone);
+        dailyExTarget.push(exList.length);
+        dailyBikeDone.push(bDone);
+        dailyBikeTarget.push(bTarget);
+      }
+
+      return {
+        remKg,
+        kgPerWeekSlow,
+        kgPerWeekFast,
+        stepsDoneTotal,
+        stepsTargetTotal,
+        exDoneTotal,
+        exTargetTotal,
+        bikeDoneTotal,
+        bikeTargetTotal,
+        dailyStepsDone,
+        dailyStepsTarget,
+        dailyExDone,
+        dailyExTarget,
+        dailyBikeDone,
+        dailyBikeTarget
+      };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-teal-300"></i><span>${msg}</span>`;
+      el.classList.remove('hidden');
+      lucide.createIcons({ root: el });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getLatestWeight() {
+      if (!state.weightLog.length) return USER_PROFILE.startWeight;
+      const sorted = [...state.weightLog].sort((a, b) => a.date.localeCompare(b.date));
+      return Number(sorted[sorted.length - 1].weight) || USER_PROFILE.startWeight;
+    }
+
+    function switchTab(tab) {
+      state.currentTab = tab;
+      saveState();
+      ['today', 'library', 'favorites', 'progress'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-sky-300', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('font-medium', !active);
+      });
+      renderAll();
+    }
+
+    function renderHeader() {
+      const phase = getPhase(state.selectedWeek);
+      document.getElementById('header-subtitle').textContent = `Faza ${phase.id} • ${phase.name.split(': ')[1]}`;
+      document.getElementById('phase-badge-label').textContent = `Sed. ${state.selectedWeek}/${USER_PROFILE.totalWeeks}`;
+      document.getElementById('reminder-inline-text').textContent = `Radnim danima ${state.reminders.weekday} • Vikendom ${state.reminders.weekend}`;
+    }
+
+    function isDayCompleted(week, dayIdx) {
+      const plan = getEffectiveDayPlan(week, dayIdx);
+      if (plan.rest) return false;
+      const dd = ensureDayData(week, dayIdx);
+      return Object.values(dd.checks || {}).filter(Boolean).length >= 2;
+    }
+
+    function renderToday() {
+      const phase = getPhase(state.selectedWeek);
+      const plan = getEffectiveDayPlan();
+      const dd = ensureDayData();
+      const exercises = getExercisesForDay();
+      const ws = computeWeeklyStats(state.selectedWeek);
+
+      document.getElementById('week-label').textContent = `Sedmica ${state.selectedWeek} od ${USER_PROFILE.totalWeeks}`;
+      document.getElementById('week-phase-label').textContent = phase.name;
+
+      // Compact weekly strip
+      document.getElementById('strip-weekly-kg').textContent = ws.remKg > 0 ? `${ws.kgPerWeekSlow.toFixed(2)}–${ws.kgPerWeekFast.toFixed(2)} kg` : 'Cilj ostvaren!';
+      document.getElementById('strip-weekly-steps').textContent = `${ws.stepsDoneTotal.toLocaleString('de-DE')} / ${ws.stepsTargetTotal.toLocaleString('de-DE')}`;
+      document.getElementById('strip-weekly-ex').textContent = `${ws.exDoneTotal} / ${ws.exTargetTotal}`;
+      document.getElementById('strip-weekly-bike').textContent = `${ws.bikeDoneTotal} / ${ws.bikeTargetTotal} min`;
+
+      // Day strip (rest days shown distinctly with moon dot)
+      const strip = document.getElementById('day-strip');
+      strip.innerHTML = DAY_NAMES.map((dn, idx) => {
+        const active = idx === state.selectedDayIdx;
+        const p = getEffectiveDayPlan(state.selectedWeek, idx);
+        const dayDone = isDayCompleted(state.selectedWeek, idx);
+        const dotColor = p.rest ? 'bg-slate-500' : (dayDone ? 'bg-teal-300' : (p.walk ? 'bg-sky-400/80' : 'bg-transparent'));
+        return `
+          <button data-day-idx="${idx}" class="py-2 px-1 rounded-xl flex flex-col items-center gap-0.5 border transition ${active ? 'bg-sky-400/20 text-white border-sky-400 shadow-sm shadow-sky-500/15' : 'bg-[#0b131a] text-slate-300 border-[#1f3140] hover:border-sky-500/50'}">
+            <span class="text-[10px] font-semibold ${active ? 'text-sky-200' : 'text-slate-400'}">${dn}</span>
+            <span class="text-xs font-extrabold">${p.rest ? '↺' : idx + 1}</span>
+            <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+          </button>
+        `;
+      }).join('');
+
+      strip.querySelectorAll('[data-day-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDayIdx = Number(btn.dataset.dayIdx);
+          saveState();
+          renderToday();
+        });
+      });
+
+      // Assistant hero style for rest vs active day
+      const hero = document.getElementById('assistant-hero');
+      hero.className = `${plan.rest ? 'hero-rest' : 'hero-nordic'} rounded-2xl p-4 sm:p-5`;
+      document.getElementById('assistant-date-label').textContent = `${DAY_FULL[state.selectedDayIdx]} • Sedmica ${state.selectedWeek}${plan.rest ? ' • Oporavak' : ''}`;
+      document.getElementById('assistant-title').textContent = plan.title;
+      document.getElementById('assistant-tip').textContent = plan.tip + (plan.swappedLabel ? ` (${plan.swappedLabel})` : '');
+      document.getElementById('summary-steps-target').textContent = plan.rest ? 'Odmor' : plan.stepsTarget.toLocaleString('de-DE');
+      document.getElementById('summary-bike-target').textContent = plan.bike ? `${plan.bikeMin} min` : (plan.rest ? 'Odmor' : 'Pauza');
+      document.getElementById('summary-ex-target').textContent = plan.rest && !exercises.length ? '0 (odmor)' : `${exercises.length} vježbe`;
+
+      const checklistItems = [];
+      if (plan.rest) {
+        checklistItems.push({ id: 'rest_ack', label: 'Dan za potpuni oporavak (bez obaveza)', sub: 'Hidratacija, san i rasterećenje kukova i leđa', icon: 'moon' });
+      } else {
+        if (plan.walk) checklistItems.push({ id: 'walk', label: `Šetnja (${plan.stepsTarget.toLocaleString('de-DE')} koraka)`, sub: 'Prioritet • lagan do umjeren tempo', icon: 'footprints' });
+        if (plan.bike) checklistItems.push({ id: 'bike', label: `Sobno biciklo (${plan.bikeMin} min)`, sub: plan.bikeLevel, icon: 'bike' });
+        checklistItems.push({ id: 'exercises', label: `Sobne vježbe (${exercises.length} stavke)`, sub: 'Stolica + tegovi 2×2 kg', icon: 'dumbbell' });
+        checklistItems.push({ id: 'stretch', label: 'Istezanje na kraju (5 min)', sub: 'Kukovi i donja leđa', icon: 'wind' });
+      }
+
+      const doneCount = checklistItems.filter(it => dd.checks[it.id]).length;
+      const pct = checklistItems.length ? Math.round((doneCount / checklistItems.length) * 100) : 0;
+      document.getElementById('daily-pct').textContent = `${pct}%`;
+      document.getElementById('checklist-count').textContent = `${doneCount} / ${checklistItems.length}`;
+
+      const clEl = document.getElementById('daily-checklist');
+      clEl.innerHTML = checklistItems.map(it => {
+        const checked = !!dd.checks[it.id];
+        return `
+          <button data-check-id="${it.id}" class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl border transition ${checked ? 'bg-teal-500/12 border-teal-400/40' : 'bg-[#0b131a] border-[#1f3140] hover:border-sky-400/50'}">
+            <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${checked ? 'bg-teal-300 border-teal-300 text-[#05131a]' : 'border-slate-500 text-transparent'}">
+              <i data-lucide="check" class="w-3 h-3"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold ${checked ? 'text-teal-200 line-through opacity-80' : 'text-slate-100'}">${it.label}</div>
+              <div class="text-[11px] text-slate-400 truncate">${it.sub}</div>
+            </div>
+            <i data-lucide="${it.icon}" class="w-4 h-4 text-slate-500 shrink-0"></i>
+          </button>
+        `;
+      }).join('');
+
+      clEl.querySelectorAll('[data-check-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.checkId;
+          dd.checks[id] = !dd.checks[id];
+          saveState();
+          renderToday();
+        });
+      });
+
+      const stepsVal = Number(dd.steps) || 0;
+      const targetDisplay = plan.stepsTarget || 0;
+      const sPct = targetDisplay > 0 ? Math.min(100, Math.round((stepsVal / targetDisplay) * 100)) : (stepsVal > 0 ? 100 : 0);
+      document.getElementById('steps-current-display').textContent = stepsVal.toLocaleString('de-DE');
+      document.getElementById('steps-target-label').textContent = targetDisplay > 0 ? ` / ${targetDisplay.toLocaleString('de-DE')} koraka` : ' (dan odmora)';
+      document.getElementById('steps-pct-badge').textContent = targetDisplay > 0 ? `${sPct}%` : 'Opciono';
+      document.getElementById('steps-progress-bar').style.width = `${sPct}%`;
+      document.getElementById('input-steps').value = stepsVal ? stepsVal : '';
+
+      const bikeDoneVal = Number(dd.bikeMinDone) || 0;
+      const bikeTargetVal = Number(plan.bikeMin) || 0;
+      const bPct = bikeTargetVal > 0 ? Math.min(100, Math.round((bikeDoneVal / bikeTargetVal) * 100)) : (bikeDoneVal > 0 ? 100 : 0);
+      document.getElementById('bike-current-display').textContent = bikeDoneVal;
+      document.getElementById('bike-target-label').textContent = bikeTargetVal > 0 ? ` / ${bikeTargetVal} min` : ' min (opciono)';
+      document.getElementById('bike-progress-bar').style.width = `${bPct}%`;
+      document.getElementById('input-bike-min').value = bikeDoneVal ? bikeDoneVal : '';
+
+      const exList = document.getElementById('today-exercises-list');
+      if (!exercises.length && plan.rest) {
+        exList.innerHTML = `
+          <div class="md:col-span-2 p-5 rounded-xl bg-[#0b131a] border border-[#223545] text-center">
+            <div class="text-sm font-bold text-slate-200 mb-1">Danas je dan za potpuni oporavak</div>
+            <p class="text-xs text-slate-400">Nema planiranih vježbi. Ako ipak poželiš laganu aktivnost, klikni „Dodaj nove vježbe” ili promijeni plan dana.</p>
+          </div>
+        `;
+      } else {
+        exList.innerHTML = exercises.map(ex => renderExerciseCard(ex, true)).join('');
+        bindExerciseCardActions(exList);
+      }
+      lucide.createIcons();
+    }
+
+    function renderExerciseCard(ex, showDoneCheck = false) {
+      const isFav = state.favorites.includes(ex.id);
+      const dd = ensureDayData();
+      const exDone = !!dd.checks[`ex_${ex.id}`];
+
+      return `
+        <div class="rounded-2xl border p-3.5 transition flex flex-col justify-between ${exDone && showDoneCheck ? 'bg-teal-500/8 border-teal-400/35' : 'bg-[#0b131a]/90 border-[#213444] hover:border-sky-400/40'}">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-sky-400/12 text-sky-200 border border-sky-400/20">${ex.categoryLabel}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-400/12 text-teal-200 border border-teal-400/20">Demo ${ex.demoLen}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Nivo ${ex.level}</span>
+                </div>
+                <h4 class="text-sm font-extrabold text-slate-50 leading-snug">${ex.name}</h4>
+              </div>
+              <button data-fav-id="${ex.id}" class="p-1.5 rounded-lg hover:bg-sky-500/15 transition shrink-0" aria-label="Dodaj u favorite">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-sky-300 fill-sky-300' : 'text-slate-500'}"></i>
+              </button>
+            </div>
+
+            <div class="text-xs font-semibold text-sky-200 mt-2 flex items-center gap-1.5">
+              <i data-lucide="repeat" class="w-3.5 h-3.5 text-teal-300"></i>
+              <span>${ex.reps}</span>
+            </div>
+
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">${ex.instructions}</p>
+            <p class="text-[11px] text-teal-200/90 bg-teal-500/8 border border-teal-400/15 rounded-lg px-2.5 py-1.5 mt-2">
+              <strong class="text-teal-300">Kukovi i leđa:</strong> ${ex.jointNote}
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 mt-3 pt-2 border-t border-[#1c2e3d]">
+            <a href="${ex.videoUrl}" target="_blank" rel="noopener noreferrer" class="btn-ice px-3 py-1.5 rounded-xl text-xs inline-flex items-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              Prikaži vježbu (${ex.demoLen})
+            </a>
+            ${showDoneCheck ? `
+              <button data-ex-done="${ex.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 transition ${exDone ? 'bg-teal-300 text-[#05131a] border-teal-300' : 'bg-[#12202c] text-slate-200 border-[#284052] hover:border-sky-400'}">
+                <i data-lucide="${exDone ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                ${exDone ? 'Odrađeno' : 'Označi'}
+              </button>
+            ` : `
+              <button data-add-today="${ex.id}" class="btn-frost px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5 text-sky-300"></i>
+                Dodaj u danas
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindExerciseCardActions(container) {
+      container.querySelectorAll('[data-fav-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.favId;
+          const idx = state.favorites.indexOf(id);
+          if (idx >= 0) { state.favorites.splice(idx, 1); showToast('Uklonjeno iz favorita'); }
+          else { state.favorites.push(id); showToast('Sačuvano u favorite'); }
+          saveState(); renderAll();
+        });
+      });
+
+      container.querySelectorAll('[data-ex-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dd = ensureDayData();
+          const key = `ex_${btn.dataset.exDone}`;
+          dd.checks[key] = !dd.checks[key];
+          saveState(); renderToday();
+        });
+      });
+
+      container.querySelectorAll('[data-add-today]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dd = ensureDayData();
+          const id = btn.dataset.addToday;
+          if (!dd.extraExercises) dd.extraExercises = [];
+          if (!dd.extraExercises.includes(id)) {
+            dd.extraExercises.push(id);
+            saveState();
+            showToast('Vježba dodata u današnji program (broji se i u sedmični cilj)');
+          } else {
+            showToast('Ova vježba je već dodata');
+          }
+        });
+      });
+    }
+
+    function addRandomNewExerciseToToday() {
+      const dd = ensureDayData();
+      const phase = getPhase(state.selectedWeek);
+      const maxLevel = phase.id <= 1 ? 2 : 3;
+      const currentIds = getExercisesForDay().map(e => e.id);
+      const candidates = EXERCISE_DB.filter(e => e.level <= maxLevel && !currentIds.includes(e.id));
+
+      if (!candidates.length) {
+        showToast('Sve vježbe za ovaj nivo su već dodate danas');
+        return;
+      }
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      if (!dd.extraExercises) dd.extraExercises = [];
+      dd.extraExercises.push(pick.id);
+      saveState();
+      showToast(`Dodato: ${pick.name}`);
+      renderToday();
+    }
+
+    function renderLibrary() {
+      const filters = [
+        { id: 'sve', label: 'Sve' },
+        { id: 'snaga_stolica', label: 'Stolica • 2 kg' },
+        { id: 'kardio_stolica', label: 'Kardio na stolici' },
+        { id: 'biciklo', label: 'Sobno biciklo' },
+        { id: 'istezanje', label: 'Kukovi i leđa' }
+      ];
+      const fWrap = document.getElementById('library-filters');
+      fWrap.innerHTML = filters.map(f => `
+        <button data-filter="${f.id}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition ${state.libFilter === f.id ? 'bg-sky-400 text-[#05131a] border-sky-400' : 'bg-[#0b131a] text-slate-300 border-[#223545] hover:border-sky-400'}">
+          ${f.label}
+        </button>
+      `).join('');
+
+      fWrap.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => { state.libFilter = btn.dataset.filter; saveState(); renderLibrary(); });
+      });
+
+      const list = state.libFilter === 'sve' ? EXERCISE_DB : EXERCISE_DB.filter(e => e.category === state.libFilter);
+      const wrap = document.getElementById('library-list');
+      wrap.innerHTML = list.map(ex => renderExerciseCard(ex, false)).join('');
+      bindExerciseCardActions(wrap);
+      lucide.createIcons();
+    }
+
+    function renderFavorites() {
+      const wrap = document.getElementById('favorites-list');
+      const favs = state.favorites.map(id => EXERCISE_DB.find(e => e.id === id)).filter(Boolean);
+      if (!favs.length) {
+        wrap.innerHTML = `<div class="nordic-card p-6 text-center text-sm text-slate-400 md:col-span-2">Još nemaš omiljenih vježbi. Klikni na srce na bilo kojoj vježbi da je sačuvaš ovdje.</div>`;
+        return;
+      }
+      wrap.innerHTML = favs.map(ex => renderExerciseCard(ex, false)).join('');
+      bindExerciseCardActions(wrap);
+      lucide.createIcons();
+    }
+
+    function renderProgress() {
+      const latestW = getLatestWeight();
+      const bmi = latestW / ((USER_PROFILE.heightCm / 100) ** 2);
+      const lost = Math.max(0, USER_PROFILE.startWeight - latestW);
+      const ws = computeWeeklyStats(state.selectedWeek);
+
+      document.getElementById('kpi-current-weight').textContent = `${latestW.toFixed(1)} kg`;
+      document.getElementById('kpi-bmi').textContent = `BMI ${bmi.toFixed(1)}`;
+      document.getElementById('kpi-lost').textContent = `${lost.toFixed(1)} kg`;
+      document.getElementById('kpi-remaining').textContent = ws.remKg > 0 ? `Ostalo ${ws.remKg.toFixed(1)} kg` : 'Cilj ostvaren!';
+      document.getElementById('kpi-week-num').textContent = state.selectedWeek;
+      document.getElementById('kpi-weekly-ex-total').textContent = `${ws.exDoneTotal} / ${ws.exTargetTotal}`;
+
+      // Weekly Algorithm Card
+      const defLow = Math.round((ws.kgPerWeekSlow * 7700) / 7);
+      const defHigh = Math.round((ws.kgPerWeekFast * 7700) / 7);
+      document.getElementById('weekly-deficit-badge').textContent = ws.remKg > 0 ? `Deficit ~${defLow}–${defHigh} kcal/dan` : 'Održavanje težine';
+      document.getElementById('goal-weekly-kg-range').textContent = ws.remKg > 0 ? `${ws.kgPerWeekSlow.toFixed(2)} – ${ws.kgPerWeekFast.toFixed(2)} kg` : '0.00 kg';
+      document.getElementById('goal-weekly-kg-detail').textContent = ws.remKg > 0
+        ? `6 mj ≈ ${ws.kgPerWeekSlow.toFixed(2)} kg/sedm • 3 mj ≈ ${ws.kgPerWeekFast.toFixed(2)} kg/sedm`
+        : 'Već si ispod ciljne težine od 95 kg!';
+
+      const stepsWeekPct = ws.stepsTargetTotal ? Math.min(100, Math.round((ws.stepsDoneTotal / ws.stepsTargetTotal) * 100)) : 0;
+      const exWeekPct = ws.exTargetTotal ? Math.min(100, Math.round((ws.exDoneTotal / ws.exTargetTotal) * 100)) : 0;
+      document.getElementById('goal-weekly-steps-val').textContent = `${ws.stepsDoneTotal.toLocaleString('de-DE')} / ${ws.stepsTargetTotal.toLocaleString('de-DE')}`;
+      document.getElementById('goal-weekly-steps-bar').style.width = `${stepsWeekPct}%`;
+      document.getElementById('goal-weekly-ex-val').textContent = `${ws.exDoneTotal} / ${ws.exTargetTotal}`;
+      document.getElementById('goal-weekly-ex-bar').style.width = `${exWeekPct}%`;
+
+      const bikeWeekPct = ws.bikeTargetTotal ? Math.min(100, Math.round((ws.bikeDoneTotal / ws.bikeTargetTotal) * 100)) : (ws.bikeDoneTotal > 0 ? 100 : 0);
+      document.getElementById('goal-weekly-bike-val').textContent = `${ws.bikeDoneTotal} / ${ws.bikeTargetTotal} min`;
+      document.getElementById('goal-weekly-bike-bar').style.width = `${bikeWeekPct}%`;
+
+      document.getElementById('chart-week-steps').textContent = state.selectedWeek;
+      document.getElementById('chart-week-ex').textContent = state.selectedWeek;
+      document.getElementById('chart-week-bike').textContent = state.selectedWeek;
+
+      // Steps Bar + Target Line Chart
+      const sCtx = document.getElementById('stepsChart');
+      if (stepsChartInstance) stepsChartInstance.destroy();
+      stepsChartInstance = new Chart(sCtx, {
+        type: 'bar',
+        data: {
+          labels: DAY_NAMES,
+          datasets: [
+            {
+              label: 'Urađeni koraci',
+              data: ws.dailyStepsDone,
+              backgroundColor: 'rgba(56, 189, 248, 0.72)',
+              borderColor: '#38bdf8',
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              type: 'line',
+              label: 'Dnevni cilj',
+              data: ws.dailyStepsTarget,
+              borderColor: '#fbbf24',
+              borderDash: [5, 4],
+              borderWidth: 2,
+              pointRadius: 3,
+              pointBackgroundColor: '#fbbf24',
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 11, font: { size: 11 } } } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.12)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 11 } } }
+          }
+        }
+      });
+
+      // Exercises Done vs Planned Bar Chart
+      const eCtx = document.getElementById('exercisesChart');
+      if (exercisesChartInstance) exercisesChartInstance.destroy();
+      exercisesChartInstance = new Chart(eCtx, {
+        type: 'bar',
+        data: {
+          labels: DAY_NAMES,
+          datasets: [
+            {
+              label: 'Planirano (sa dodatim)',
+              data: ws.dailyExTarget,
+              backgroundColor: 'rgba(100, 116, 139, 0.38)',
+              borderColor: '#64748b',
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              label: 'Odrađeno',
+              data: ws.dailyExDone,
+              backgroundColor: 'rgba(94, 234, 212, 0.82)',
+              borderColor: '#5eead4',
+              borderWidth: 1,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 11, font: { size: 11 } } } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148, 163, 184, 0.12)' } },
+            x: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 11 } } }
+          }
+        }
+      });
+
+      // Bike Minutes Bar + Target Line Chart
+      const bCtx = document.getElementById('bikeChart');
+      if (bikeChartInstance) bikeChartInstance.destroy();
+      bikeChartInstance = new Chart(bCtx, {
+        type: 'bar',
+        data: {
+          labels: DAY_NAMES,
+          datasets: [
+            {
+              label: 'Odvoženo (min)',
+              data: ws.dailyBikeDone,
+              backgroundColor: 'rgba(34, 211, 238, 0.72)',
+              borderColor: '#22d3ee',
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              type: 'line',
+              label: 'Dnevni cilj (min)',
+              data: ws.dailyBikeTarget,
+              borderColor: '#fbbf24',
+              borderDash: [5, 4],
+              borderWidth: 2,
+              pointRadius: 3,
+              pointBackgroundColor: '#fbbf24',
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 11, font: { size: 11 } } } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.12)' }, ticks: { color: '#94a3b8', callback: v => `${v} m`, font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 11 } } }
+          }
+        }
+      });
+
+      // Weight History & Chart
+      const dateInput = document.getElementById('input-weight-date');
+      if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+
+      const sorted = [...state.weightLog].sort((a, b) => a.date.localeCompare(b.date));
+      const hist = document.getElementById('weight-history-list');
+      hist.innerHTML = sorted.slice().reverse().map(entry => `
+        <div class="py-2 flex items-center justify-between">
+          <span class="text-slate-400 font-medium">${entry.date}</span>
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-slate-100">${Number(entry.weight).toFixed(1)} kg</span>
+            ${sorted.length > 1 ? `<button data-del-date="${entry.date}" class="text-slate-500 hover:text-rose-400" aria-label="Obriši unos"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      hist.querySelectorAll('[data-del-date]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.weightLog = state.weightLog.filter(x => x.date !== btn.dataset.delDate);
+          saveState(); renderProgress(); renderHeader();
+        });
+      });
+
+      const wCtx = document.getElementById('weightChart');
+      if (weightChartInstance) weightChartInstance.destroy();
+      const labels = sorted.map(e => e.date.slice(5));
+      const vals = sorted.map(e => Number(e.weight));
+      const goalLine = sorted.map(() => USER_PROFILE.goalWeight);
+      if (labels.length === 1) { labels.push('Cilj (6 mj)'); vals.push(null); goalLine.push(USER_PROFILE.goalWeight); }
+
+      weightChartInstance = new Chart(wCtx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Težina (kg)', data: vals, borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.14)', borderWidth: 2.5, tension: 0.3, fill: true, pointRadius: 4, pointBackgroundColor: '#7dd3fc' },
+            { label: 'Cilj (95 kg)', data: goalLine, borderColor: '#fbbf24', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { suggestedMin: 92, suggestedMax: 110, grid: { color: 'rgba(148, 163, 184, 0.12)' }, ticks: { color: '#94a3b8', callback: v => `${v} kg`, font: { size: 11 } } },
+            x: { grid: { color: 'rgba(148, 163, 184, 0.08)' }, ticks: { color: '#94a3b8', font: { size: 11 } } }
+          }
+        }
+      });
+
+      const currentPhase = getPhase(state.selectedWeek);
+      document.getElementById('phases-list').innerHTML = PHASES.map(p => {
+        const isCurrent = p.id === currentPhase.id;
+        return `
+          <div class="p-3 rounded-xl border ${isCurrent ? 'bg-sky-500/12 border-sky-400/50' : 'bg-[#0b131a] border-[#1f3140]'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-extrabold ${isCurrent ? 'text-sky-200' : 'text-slate-100'}">${p.name}</div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isCurrent ? 'bg-sky-400 text-[#05131a]' : 'bg-slate-800 text-slate-300'}">Sed. ${p.weeks}</span>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-1.5"><strong>Cilj:</strong> ~${p.stepsBase.toLocaleString('de-DE')} koraka • biciklo ${p.bikeMin} min</div>
+            <div class="text-[11px] text-slate-400 mt-1"><strong>Oprema:</strong> ${p.equipment}</div>
+            <div class="text-[11px] text-teal-300 mt-1 font-medium">${p.upgradeTip}</div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openSwapModal() {
+      const dd = ensureDayData();
+      const opts = [
+        { id: null, label: 'Originalni plan za ovaj dan', sub: BASE_WEEK_PLAN[state.selectedDayIdx].title, icon: 'rotate-ccw' },
+        { id: 'full_rest', label: 'Dan za potpuni oporavak (bez aktivnosti)', sub: 'Bez koraka, bicikla i vježbi — odmor zglobova', icon: 'moon' },
+        { id: 'rain_chair', label: 'Kiša: Zamijeni šetnju za vježbe na stolici', sub: 'Kućni kardio bez udaraca na kukove i leđa', icon: 'cloud-rain' },
+        { id: 'rain_bike', label: 'Kiša: Zamijeni šetnju za sobno biciklo', sub: 'Dodatnih +5 min bicikla + ruke sa 2 kg', icon: 'bike' },
+        { id: 'walk_priority', label: 'Fokus na šetnji', sub: 'Više koraka + lagano istezanje', icon: 'footprints' },
+        { id: 'only_stretch', label: 'Lagano razgibavanje', sub: 'Samo istezanje kukova i donjih leđa', icon: 'wind' }
+      ];
+      const wrap = document.getElementById('swap-options');
+      wrap.innerHTML = opts.map(o => {
+        const active = dd.swapped === o.id;
+        return `
+          <button data-swap-val="${o.id === null ? 'null' : o.id}" class="w-full text-left flex items-center gap-3 p-3 rounded-xl border transition ${active ? 'bg-sky-500/15 border-sky-400' : 'bg-[#0b131a] border-[#223545] hover:border-sky-400/50'}">
+            <div class="w-9 h-9 rounded-xl bg-[#15222e] text-sky-300 flex items-center justify-center shrink-0">
+              <i data-lucide="${o.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-100">${o.label}</div>
+              <div class="text-[11px] text-slate-400">${o.sub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('[data-swap-val]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          dd.swapped = btn.dataset.swapVal === 'null' ? null : btn.dataset.swapVal;
+          saveState();
+          document.getElementById('modal-swap').classList.add('hidden');
+          showToast('Dnevni plan je ažuriran');
+          renderAll();
+        });
+      });
+
+      document.getElementById('modal-swap').classList.remove('hidden');
+      lucide.createIcons({ root: document.getElementById('modal-swap') });
+    }
+
+    function openRemindersModal() {
+      document.getElementById('input-rem-weekday').value = state.reminders.weekday || '18:15';
+      document.getElementById('input-rem-weekend').value = state.reminders.weekend || '14:00';
+      document.getElementById('input-rem-enabled').checked = !!state.reminders.enabled;
+      document.getElementById('modal-reminders').classList.remove('hidden');
+      lucide.createIcons({ root: document.getElementById('modal-reminders') });
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function downloadRemindersICS() {
+      const [wdH, wdM] = (state.reminders.weekday || '18:15').split(':');
+      const [weH, weM] = (state.reminders.weekend || '14:00').split(':');
+      const now = new Date();
+      const y = now.getFullYear(), m = pad2(now.getMonth() + 1), d = pad2(now.getDate());
+      const stamp = `${y}${m}${d}T000000Z`;
+
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//FitPlan200//Reminders//SR',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        `UID:fitplan200-weekday-${y}${m}${d}@local`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${y}${m}${d}T${pad2(wdH)}${pad2(wdM)}00`,
+        'DURATION:PT45M',
+        'RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',
+        'SUMMARY:FitPlan 200 — Dnevni trening',
+        'DESCRIPTION:Vrijeme za setnju, sobne vjezbe (2x2 kg) ili sobno biciklo.',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:FitPlan 200 podsjetnik',
+        'END:VALARM',
+        'END:VEVENT',
+        'BEGIN:VEVENT',
+        `UID:fitplan200-weekend-${y}${m}${d}@local`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART:${y}${m}${d}T${pad2(weH)}${pad2(weM)}00`,
+        'DURATION:PT45M',
+        'RRULE:FREQ=WEEKLY;BYDAY=SA',
+        'SUMMARY:FitPlan 200 — Vikend aktivnost',
+        'DESCRIPTION:Vikend setnja i istezanje (nedjelja je dan oporavka).',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:FitPlan 200 vikend podsjetnik',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fitplan200-podsjetnici.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Preuzet .ics fajl — otvori ga da dodaš u kalendar telefona');
+    }
+
+    // Gentle in-app reminder check every minute when enabled
+    setInterval(() => {
+      if (!state.reminders.enabled) return;
+      const now = new Date();
+      const day = now.getDay(); // 0=Sun, 6=Sat
+      const targetTime = (day === 0 || day === 6) ? state.reminders.weekend : state.reminders.weekday;
+      const hhmm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      const todayKey = now.toISOString().slice(0, 10);
+      if (hhmm === targetTime && state.reminders.lastFiredDate !== todayKey) {
+        state.reminders.lastFiredDate = todayKey;
+        saveState();
+        showToast('⏰ Vrijeme je za današnji FitPlan 200 program!');
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('FitPlan 200', { body: 'Vrijeme je za današnju aktivnost!' });
+          }
+        } catch (e) {}
+      }
+    }, 30000);
+
+    function renderAll() {
+      renderHeader();
+      if (state.currentTab === 'today') renderToday();
+      if (state.currentTab === 'library') renderLibrary();
+      if (state.currentTab === 'favorites') renderFavorites();
+      if (state.currentTab === 'progress') renderProgress();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('btn-prev-week').addEventListener('click', () => { if (state.selectedWeek > 1) { state.selectedWeek--; saveState(); renderAll(); } });
+    document.getElementById('btn-next-week').addEventListener('click', () => { if (state.selectedWeek < USER_PROFILE.totalWeeks) { state.selectedWeek++; saveState(); renderAll(); } });
+    document.getElementById('btn-phase-info').addEventListener('click', () => switchTab('progress'));
+    document.getElementById('btn-open-sync').addEventListener('click', () => {
+      updateAuthUI();
+      document.getElementById('modal-sync').classList.remove('hidden');
+      lucide.createIcons({ root: document.getElementById('modal-sync') });
+    });
+
+    document.getElementById('btn-google-signin').addEventListener('click', signInWithGoogle);
+    document.getElementById('btn-google-signout').addEventListener('click', signOutGoogle);
+
+    document.getElementById('btn-sync-now').addEventListener('click', () => {
+      if (!currentUser) { signInWithGoogle(); return; }
+      pushStateToCloud(true);
+    });
+
+    document.getElementById('btn-open-reminders').addEventListener('click', openRemindersModal);
+    document.getElementById('btn-save-reminders').addEventListener('click', () => {
+      state.reminders.weekday = document.getElementById('input-rem-weekday').value || '18:15';
+      state.reminders.weekend = document.getElementById('input-rem-weekend').value || '14:00';
+      state.reminders.enabled = document.getElementById('input-rem-enabled').checked;
+      saveState();
+      if (state.reminders.enabled) {
+        try {
+          if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().catch(() => {});
+          }
+        } catch (e) {}
+      }
+      document.getElementById('modal-reminders').classList.add('hidden');
+      renderHeader();
+      showToast(`Podsjetnici: radni dan ${state.reminders.weekday}, vikend ${state.reminders.weekend}`);
+    });
+    document.getElementById('btn-download-ics').addEventListener('click', downloadRemindersICS);
+
+    document.getElementById('btn-rain-swap').addEventListener('click', () => {
+      const dd = ensureDayData();
+      dd.swapped = dd.swapped === 'rain_chair' ? 'rain_bike' : 'rain_chair';
+      saveState();
+      showToast(dd.swapped === 'rain_chair' ? 'Kiša plan: vježbe na stolici' : 'Kiša plan: sobno biciklo');
+      renderToday();
+    });
+    document.getElementById('btn-open-swap-modal').addEventListener('click', openSwapModal);
+
+    document.getElementById('btn-save-steps').addEventListener('click', () => {
+      const val = Math.max(0, parseInt(document.getElementById('input-steps').value, 10) || 0);
+      const dd = ensureDayData();
+      dd.steps = val;
+      const plan = getEffectiveDayPlan();
+      if (!plan.rest && val >= plan.stepsTarget && plan.walk) dd.checks.walk = true;
+      saveState();
+      showToast(`Sačuvano: ${val.toLocaleString('de-DE')} koraka`);
+      renderToday();
+    });
+
+    document.querySelectorAll('[data-add-steps]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const add = Number(btn.dataset.addSteps);
+        const dd = ensureDayData();
+        dd.steps = (Number(dd.steps) || 0) + add;
+        const plan = getEffectiveDayPlan();
+        if (!plan.rest && dd.steps >= plan.stepsTarget && plan.walk) dd.checks.walk = true;
+        saveState();
+        showToast(`+${add} koraka`);
+        renderToday();
+      });
+    });
+
+    document.getElementById('btn-save-bike').addEventListener('click', () => {
+      const val = Math.max(0, parseInt(document.getElementById('input-bike-min').value, 10) || 0);
+      const dd = ensureDayData();
+      dd.bikeMinDone = val;
+      const plan = getEffectiveDayPlan();
+      if (plan.bike && val >= plan.bikeMin) dd.checks.bike = true;
+      saveState();
+      showToast(`Sačuvano: ${val} min na sobnom biciklu`);
+      renderToday();
+    });
+
+    document.querySelectorAll('[data-add-bike]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const add = Number(btn.dataset.addBike);
+        const dd = ensureDayData();
+        dd.bikeMinDone = (Number(dd.bikeMinDone) || 0) + add;
+        const plan = getEffectiveDayPlan();
+        if (plan.bike && dd.bikeMinDone >= plan.bikeMin) dd.checks.bike = true;
+        saveState();
+        showToast(`+${add} min na sobnom biciklu`);
+        renderToday();
+      });
+    });
+
+    document.getElementById('btn-add-new-exercises').addEventListener('click', addRandomNewExerciseToToday);
+    document.getElementById('btn-lib-add-new').addEventListener('click', () => { addRandomNewExerciseToToday(); switchTab('today'); });
+
+    document.getElementById('btn-save-weight').addEventListener('click', () => {
+      const date = document.getElementById('input-weight-date').value || new Date().toISOString().slice(0, 10);
+      const weight = parseFloat(document.getElementById('input-weight-val').value);
+      if (isNaN(weight) || weight < 50 || weight > 220) { showToast('Unesi ispravnu težinu (kg)'); return; }
+      const existing = state.weightLog.find(e => e.date === date);
+      if (existing) existing.weight = weight;
+      else state.weightLog.push({ date, weight });
+      document.getElementById('input-weight-val').value = '';
+      saveState();
+      showToast(`Težina sačuvana: ${weight.toFixed(1)} kg`);
+      renderAll();
+    });
+
+    document.getElementById('btn-fit-help').addEventListener('click', () => {
+      document.getElementById('modal-fit').classList.remove('hidden');
+      lucide.createIcons({ root: document.getElementById('modal-fit') });
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.add('hidden'));
+    });
+
+    document.getElementById('input-fit-file').addEventListener('change', (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result || '');
+          let foundSteps = null;
+          if (file.name.endsWith('.json')) {
+            const match = JSON.stringify(JSON.parse(text)).match(/"steps"\s*:\s*(\d+)/i);
+            if (match) foundSteps = parseInt(match[1], 10);
+          } else {
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            for (let i = lines.length - 1; i >= 0; i--) {
+              const nums = lines[i].match(/\b(\d{3,5})\b/g);
+              if (nums) { foundSteps = parseInt(nums[nums.length - 1], 10); break; }
+            }
+          }
+          if (foundSteps !== null) {
+            const dd = ensureDayData();
+            dd.steps = foundSteps;
+            saveState();
+            document.getElementById('modal-fit').classList.add('hidden');
+            showToast(`Uvezeno ${foundSteps.toLocaleString('de-DE')} koraka`);
+            renderToday();
+          } else {
+            showToast('Nisam pronašao broj koraka u fajlu');
+          }
+        } catch (e) {
+          showToast('Greška pri čitanju fajla');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('input-import-backup').addEventListener('change', (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+          state = {
+            ...defaultState(),
+            ...parsed,
+            reminders: { ...defaultState().reminders, ...(parsed.reminders || {}) }
+          };
+          saveState();
+          document.getElementById('modal-fit').classList.add('hidden');
+          showToast('Rezervna kopija uspješno uvezena!');
+          switchTab(state.currentTab || 'today');
+    initFirebaseSync();
+        } catch (e) {
+          showToast('Neispravan JSON backup fajl');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btn-export-backup').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fitplan200-backup-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup preuzet');
+    });
+
+    switchTab(state.currentTab || 'today');
+  </script>
+</body>
+</html>
