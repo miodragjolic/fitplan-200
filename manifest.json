@@ -1,0 +1,25 @@
+{
+  "name": "FitPlan 200",
+  "short_name": "FitPlan 200",
+  "description": "Personalni plan mršavljenja kroz fizičku aktivnost",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080f14",
+  "theme_color": "#080f14",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1924'/%3E%3Ccircle cx='96' cy='96' r='58' fill='none' stroke='%2338bdf8' stroke-width='12'/%3E%3Cpath d='M96 54v84M54 96h84M68 68l56 56M124 68l-56 56' stroke='%235eead4' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230b1924'/%3E%3Ccircle cx='256' cy='256' r='154' fill='none' stroke='%2338bdf8' stroke-width='30'/%3E%3Cpath d='M256 144v224M144 256h224M181 181l150 150M331 181L181 331' stroke='%235eead4' stroke-width='26' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
